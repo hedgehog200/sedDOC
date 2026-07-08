@@ -1,0 +1,240 @@
+.flask-admin-page .container-fluid {
+    max-width: 100%;
+}
+
+.flask-admin-page table.table {
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.flask-admin-page table.table thead th {
+    background: var(--bg);
+    border-bottom: 2px solid var(--border);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    font-weight: 600;
+    padding: 0.75rem 1rem;
+}
+
+.flask-admin-page table.table td {
+    padding: 0.75rem 1rem;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border);
+}
+
+.flask-admin-page table.table tr:hover {
+    background: rgba(99,102,241,0.02);
+}
+
+.flask-admin-page .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
+.flask-admin-page .card-header {
+    background: transparent;
+    border-bottom: 1px solid var(--border);
+    font-weight: 600;
+    padding: 1.25rem 1.5rem;
+}
+
+.flask-admin-page .btn {
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0.4rem 1rem;
+    transition: var(--transition);
+    border: none;
+}
+
+.flask-admin-page .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
+.flask-admin-page .btn-primary:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+.flask-admin-page .btn-danger {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: #fff;
+}
+
+.flask-admin-page .btn-danger:hover {
+    background: #dc2626;
+    transform: translateY(-1px);
+}
+
+.flask-admin-page .btn-warning {
+    background: var(--warning);
+    border-color: var(--warning);
+    color: #fff;
+}
+
+.flask-admin-page .btn-success {
+    background: var(--success);
+    border-color: var(--success);
+    color: #fff;
+}
+
+.flask-admin-page .btn-secondary,
+.flask-admin-page .btn-default {
+    background: var(--secondary);
+    border-color: var(--secondary);
+    color: #fff;
+}
+
+.flask-admin-page .btn-outline-primary {
+    background: transparent;
+    border: 2px solid var(--primary);
+    color: var(--primary);
+}
+
+.flask-admin-page .btn-outline-primary:hover {
+    background: var(--primary);
+    color: #fff;
+}
+
+.flask-admin-page .btn-sm {
+    padding: 0.25rem 0.65rem;
+    font-size: 0.8rem;
+}
+
+.flask-admin-page .badge {
+    font-weight: 600;
+    border-radius: 9999px;
+    padding: 0.3em 0.7em;
+    font-size: 0.75rem;
+}
+
+.flask-admin-page .form-control,
+.flask-admin-page .form-select {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.45rem 0.75rem;
+    transition: var(--transition);
+}
+
+.flask-admin-page .form-control:focus,
+.flask-admin-page .form-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+}
+
+.flask-admin-page .form-label {
+    font-weight: 600;
+    font-size: 0.85rem;
+    margin-bottom: 0.35rem;
+}
+
+.flask-admin-page .pagination {
+    gap: 4px;
+}
+
+.flask-admin-page .pagination .page-link {
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.4rem 0.8rem;
+    font-size: 0.875rem;
+}
+
+.flask-admin-page .pagination .page-item.active .page-link {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+
+.flask-admin-page .pagination .page-item.disabled .page-link {
+    opacity: 0.5;
+}
+
+.flask-admin-page .search-form {
+    margin-bottom: 1rem;
+}
+
+.flask-admin-page .search-form .form-inline {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.flask-admin-page .model-list-actions {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.flask-admin-page .alert {
+    border: none;
+    border-radius: var(--radius-sm);
+    font-weight: 500;
+}
+
+.flask-admin-page .nav-tabs .nav-link {
+    font-weight: 500;
+    color: var(--text-muted);
+    border: none;
+    padding: 0.5rem 1rem;
+}
+
+.flask-admin-page .nav-tabs .nav-link.active {
+    color: var(--primary);
+    border-bottom: 2px solid var(--primary);
+    background: transparent;
+}
+
+.flask-admin-page .nav-tabs .nav-link:hover {
+    color: var(--primary);
+}
+
+.flask-admin-page .dropdown-menu {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-lg);
+}
+
+.flask-admin-page .dropdown-item {
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+}
+
+.flask-admin-page .dropdown-item:hover {
+    background: rgba(99,102,241,0.06);
+    color: var(--primary);
+}
+
+.flask-admin-page .modal-content {
+    border: none;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+}
+
+.flask-admin-page .modal-header {
+    border-bottom: 1px solid var(--border);
+    padding: 1.25rem 1.5rem;
+}
+
+.flask-admin-page .modal-footer {
+    border-top: 1px solid var(--border);
+    padding: 1rem 1.5rem;
+}
+
+.flask-admin-page .modal-title {
+    font-weight: 700;
+}
+
+@media (max-width: 768px) {
+    .flask-admin-page .search-form .form-inline {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}

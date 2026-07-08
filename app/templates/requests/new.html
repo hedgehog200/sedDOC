@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Новая заявка{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <span><i class="bi bi-plus-circle"></i> Новая заявка</span>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="requestForm">
+                    <div class="mb-3">
+                        <label class="form-label">Тип заявки</label>
+                        <select name="type_id" class="form-select" id="typeSelect" required>
+                            <option value="">— Выберите тип —</option>
+                            {% for t in types %}
+                            <option value="{{ t.id }}" data-schema='{{ t.schema | tojson | safe }}'>{{ t.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Название</label>
+                        <input type="text" name="title" class="form-control" placeholder="Краткое описание заявки" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Описание</label>
+                        <textarea name="description" class="form-control" rows="3" placeholder="Подробное описание..."></textarea>
+                    </div>
+
+                    <div id="dynamicFields"></div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-send"></i> Создать заявку
+                        </button>
+                        <a href="{{ url_for('dashboard.index') }}" class="btn btn-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+document.getElementById('typeSelect').addEventListener('change', function() {
+    const container = document.getElementById('dynamicFields');
+    container.innerHTML = '';
+    const schema = this.options[this.selectedIndex]?.dataset?.schema;
+    if (!schema) return;
+    try {
+        const fields = JSON.parse(schema).fields || [];
+        fields.forEach(f => {
+            const div = document.createElement('div');
+            div.className = 'mb-3';
+            const label = document.createElement('label');
+            label.className = 'form-label';
+            label.textContent = f.label + (f.required ? ' *' : '');
+            div.appendChild(label);
+            let input;
+            if (f.type === 'textarea') {
+                input = document.createElement('textarea');
+                input.rows = 3;
+                input.className = 'form-control';
+                input.placeholder = 'Введите ' + f.label.toLowerCase();
+            } else if (f.type === 'date') {
+                input = document.createElement('input');
+                input.type = 'date';
+                input.className = 'form-control';
+            } else {
+                input = document.createElement('input');
+                input.type = f.type === 'number' ? 'number' : 'text';
+                input.className = 'form-control';
+                input.placeholder = 'Введите ' + f.label.toLowerCase();
+            }
+            input.name = f.name;
+            input.required = f.required;
+            div.appendChild(input);
+            container.appendChild(div);
+        });
+    } catch(e) {}
+});
+</script>
+{% endblock %}

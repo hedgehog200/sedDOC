@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Профиль{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card shadow">
+            <div class="card-header">
+                <span><i class="bi bi-person"></i> Мой профиль</span>
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+                    <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center"
+                         style="width: 60px; height: 60px; font-size: 1.5rem; color: white; font-weight: 700;">
+                        {{ current_user.full_name[:1] }}
+                    </div>
+                    <div>
+                        <h5 class="mb-1">{{ current_user.full_name }}</h5>
+                        <p class="text-muted mb-0">{{ current_user.email }}</p>
+                    </div>
+                </div>
+
+                <dl class="row mb-4">
+                    <dt class="col-sm-4 text-muted">Отдел</dt>
+                    <dd class="col-sm-8 fw-semibold">{{ current_user.department_name or '—' }}</dd>
+                    <dt class="col-sm-4 text-muted">Роль</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge bg-primary bg-opacity-10 text-primary">{{ current_user.role_name or '—' }}</span>
+                    </dd>
+                    <dt class="col-sm-4 text-muted">Статус</dt>
+                    <dd class="col-sm-8">
+                        {% if current_user.is_active %}
+                        <span class="badge bg-success bg-opacity-10 text-success">Активен</span>
+                        {% else %}
+                        <span class="badge bg-danger bg-opacity-10 text-danger">Неактивен</span>
+                        {% endif %}
+                    </dd>
+                </dl>
+
+                <h6 class="fw-bold mb-3"><i class="bi bi-key"></i> Смена пароля</h6>
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Текущий пароль</label>
+                        <input type="password" name="old_password" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Новый пароль</label>
+                        <input type="password" name="new_password" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-warning">Сменить пароль</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

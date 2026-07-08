@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="mb-3">
+                <span style="font-size: 3rem;">🏢</span>
+            </div>
+            <h4>Добро пожаловать</h4>
+            <p class="mb-0">Войдите в систему управления заявками</p>
+        </div>
+        <div class="auth-body">
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="form-control" placeholder="you@company.com" required autofocus>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">Пароль</label>
+                    <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2">Войти</button>
+            </form>
+        </div>
+        <div class="auth-footer">
+            Нет аккаунта? <a href="{{ url_for('auth.register') }}">Регистрация</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

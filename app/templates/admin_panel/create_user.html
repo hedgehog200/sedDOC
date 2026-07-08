@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Создание пользователя{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <span><i class="bi bi-person-plus"></i> Создание пользователя</span>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control" placeholder="user@company.com" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Полное имя</label>
+                        <input type="text" name="full_name" class="form-control" placeholder="Иванов Иван" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Пароль</label>
+                        <input type="password" name="password" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Отдел</label>
+                        <select name="department_id" class="form-select">
+                            <option value="">— Не выбран —</option>
+                            {% for d in departments %}
+                            <option value="{{ d.id }}">{{ d.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Роль</label>
+                        <select name="role_id" class="form-select">
+                            <option value="">— Не выбрана —</option>
+                            {% for r in roles %}
+                            <option value="{{ r.id }}">{{ r.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Создать</button>
+                        <a href="{{ url_for('admin_panel.users') }}" class="btn btn-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Редактирование #{{ request.id }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <span><i class="bi bi-pencil"></i> Редактирование заявки #{{ request.id }}</span>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Название</label>
+                        <input type="text" name="title" class="form-control" value="{{ request.title }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Описание</label>
+                        <textarea name="description" class="form-control" rows="3">{{ request.description }}</textarea>
+                    </div>
+                    {% if request.request_type and request.request_type.schema %}
+                    {% for field in request.request_type.schema.get('fields', []) %}
+                    <div class="mb-3">
+                        <label class="form-label">{{ field.label }}{% if field.required %} *{% endif %}</label>
+                        {% if field.type == 'textarea' %}
+                        <textarea name="{{ field.name }}" class="form-control" rows="3" {{ 'required' if field.required }}>{{ request.data.get(field.name, '') }}</textarea>
+                        {% elif field.type == 'date' %}
+                        <input type="date" name="{{ field.name }}" class="form-control" value="{{ request.data.get(field.name, '') }}" {{ 'required' if field.required }}>
+                        {% else %}
+                        <input type="{{ 'number' if field.type == 'number' else 'text' }}" name="{{ field.name }}" class="form-control" value="{{ request.data.get(field.name, '') }}" {{ 'required' if field.required }}>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Сохранить
+                        </button>
+                        <a href="{{ url_for('requests.view', id=request.id) }}" class="btn btn-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

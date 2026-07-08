@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+{% block title %}{{ request.title }}{% endblock %}
+{% block content %}
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card mb-3">
+            <div class="card-header">
+                <span><i class="bi bi-file-text"></i> Заявка #{{ request.id }}</span>
+                <span class="badge badge-{{ request.status }}">
+                    <i class="bi bi-{{ 'file-text' if request.status == 'draft' else 'hourglass' if request.status == 'pending' else 'arrow-return-left' if request.status == 'rework' else 'check-lg' if request.status == 'approved' else 'x-lg' }}"></i>
+                    {{ request.status_label }}
+                </span>
+            </div>
+            <div class="card-body">
+                <h5 class="fw-bold mb-3">{{ request.title }}</h5>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <small class="text-muted d-block">Автор</small>
+                        <span class="fw-semibold">{{ request.author_name }}</span>
+                    </div>
+                    <div class="col-md-3">
+                        <small class="text-muted d-block">Тип</small>
+                        <span class="badge bg-secondary bg-opacity-10 text-secondary">{{ request.type_name }}</span>
+                    </div>
+                    <div class="col-md-3">
+                        <small class="text-muted d-block">Создана</small>
+                        <span class="fw-semibold">{{ request.created_at.strftime('%d.%m.%Y %H:%M') if request.created_at else '' }}</span>
+                    </div>
+                </div>
+
+                {% if request.description %}
+                <div class="mb-3">
+                    <small class="text-muted d-block mb-1">Описание</small>
+                    <p class="mb-0">{{ request.description }}</p>
+                </div>
+                {% endif %}
+
+                {% if request.data %}
+                <div class="mb-0">
+                    <small class="text-muted d-block mb-2">Данные заявки</small>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            {% for key, value in request.data.items() %}
+                            <tr>
+                                <th class="ps-0" style="width: 200px;">{{ key }}</th>
+                                <td class="ps-0">{{ value }}</td>
+                            </tr>
+                            {% endfor %}
+                        </table>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if request.attachments.count() > 0 %}
+        <div class="card mb-3">
+            <div class="card-header">
+                <span><i class="bi bi-paperclip"></i> Файлы ({{ request.attachments.count() }})</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for att in request.attachments %}
+                    <div class="list-group-item d-flex align-items-center gap-3 py-3">
+                        <i class="bi bi-file-earmark text-primary fs-5"></i>
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold small">{{ att.original_filename }}</div>
+                            <small class="text-muted">{{ (att.file_size / 1024)|round(1) }} KB</small>
+                        </div>
+                        <span class="badge bg-secondary">{{ att.mime_type.split('/')|last }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if request.status == 'draft' and current_user.id == request.author_id %}
+        <div class="card mb-3">
+            <div class="card-header">
+                <span><i class="bi bi-upload"></i> Прикрепить файл</span>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('requests.attach', id=request.id) }}" enctype="multipart/form-data">
+                    <div class="input-group">
+                        <input type="file" name="file" class="form-control" required>
+                        <button type="submit" class="btn btn-primary">Загрузить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card mb-3">
+            <div class="card-header">
+                <span><i class="bi bi-clock-history"></i> История согласования</span>
+            </div>
+            <div class="card-body">
+                {% set approvals_list = request.approvals.all() %}
+                {% if approvals_list %}
+                <div class="timeline">
+                    {% for a in approvals_list|sort(attribute='step_number') %}
+                    <div class="timeline-item {{ 'completed' if a.status == 'approved' else 'rejected' if a.status == 'rejected' else 'active' }}">
+                        <div class="timeline-title">
+                            Шаг {{ a.step_number }}: {{ a.approver.full_name if a.approver else '—' }}
+                            <span class="badge badge-{{ a.status }}">
+                                {{ {'pending': 'Ожидает', 'approved': 'Одобрено', 'rejected': 'Отклонено'}[a.status] }}
+                            </span>
+                        </div>
+                        {% if a.comment %}
+                        <div class="timeline-text">{{ a.comment }}</div>
+                        {% endif %}
+                        {% if a.decided_at %}
+                        <small class="text-muted">{{ a.decided_at.strftime('%d.%m.%Y %H:%M') if a.decided_at else '' }}</small>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-inbox"></i>
+                    <h6>Согласований пока нет</h6>
+                    <p class="mb-0 text-muted">После отправки заявки здесь появится история</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card mb-3">
+            <div class="card-header">
+                <span><i class="bi bi-info-circle"></i> Информация</span>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <small class="text-muted d-block">Маршрут</small>
+                    <span class="fw-semibold">{{ request.workflow.name if request.workflow else '—' }}</span>
+                </div>
+                {% if request.workflow and request.workflow.steps %}
+                <small class="text-muted d-block mb-2">Шаги маршрута</small>
+                <ol class="mb-0 ps-3">
+                    {% for step in request.workflow.steps %}
+                    <li class="small mb-1">{{ step.label }}</li>
+                    {% endfor %}
+                </ol>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if request.status == 'draft' and current_user.id == request.author_id %}
+        <div class="card mb-3 border-primary">
+            <div class="card-header bg-primary text-white">
+                <span><i class="bi bi-gear"></i> Действия</span>
+            </div>
+            <div class="card-body d-flex flex-column gap-2">
+                <a href="{{ url_for('requests.edit', id=request.id) }}" class="btn btn-warning w-100">
+                    <i class="bi bi-pencil"></i> Редактировать
+                </a>
+                <form method="POST" action="{{ url_for('requests.submit', id=request.id) }}">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-send"></i> Отправить на согласование
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if request.status == 'pending' %}
+        {% set ns = namespace(found=false) %}
+        {% for a in request.approvals %}
+        {% if a.approver_id == current_user.id and a.status == 'pending' %}
+        {% set ns.found = true %}
+        {% endif %}
+        {% endfor %}
+        {% if ns.found %}
+        <div class="card mb-3 border-primary">
+            <div class="card-header bg-primary text-white">
+                <span><i class="bi bi-check2-circle"></i> Ваше решение</span>
+            </div>
+            <div class="card-body d-flex flex-column gap-3">
+                <form method="POST" action="{{ url_for('requests.approve', id=request.id) }}">
+                    <div class="mb-2">
+                        <textarea name="comment" class="form-control" placeholder="Комментарий (необязательно)" rows="2"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="bi bi-check-lg"></i> Одобрить
+                    </button>
+                </form>
+                <form method="POST" action="{{ url_for('requests.reject', id=request.id) }}">
+                    <textarea name="comment" class="form-control mb-2" placeholder="Причина отклонения" rows="2" required></textarea>
+                    <button type="submit" class="btn btn-danger w-100">
+                        <i class="bi bi-x-lg"></i> Отклонить
+                    </button>
+                </form>
+                <form method="POST" action="{{ url_for('requests.return_to_rework', id=request.id) }}">
+                    <textarea name="comment" class="form-control mb-2" placeholder="Причина возврата" rows="2" required></textarea>
+                    <button type="submit" class="btn btn-warning w-100">
+                        <i class="bi bi-arrow-return-left"></i> На доработку
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+        {% endif %}
+
+        {% set has_comments = false %}
+        {% for a in request.approvals %}
+        {% if a.comment %}
+        {% set has_comments = true %}
+        {% endif %}
+        {% endfor %}
+        {% if has_comments %}
+        <div class="card mb-3">
+            <div class="card-header">
+                <span><i class="bi bi-chat-dots"></i> Комментарии</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for a in request.approvals %}
+                    {% if a.comment %}
+                    <div class="list-group-item py-3">
+                        <div class="fw-semibold small">{{ a.approver.full_name if a.approver else '—' }}</div>
+                        <small class="text-muted">{{ a.decided_at.strftime('%d.%m.%Y %H:%M') if a.decided_at else '' }}</small>
+                        <p class="mb-0 mt-1">{{ a.comment }}</p>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

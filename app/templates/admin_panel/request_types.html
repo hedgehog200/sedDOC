@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Типы заявок{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="bi bi-file-earmark text-success"></i> Типы заявок</h4>
+    <a href="{{ url_for('admin_panel.create_request_type') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> Создать тип
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Название</th>
+                        <th>Описание</th>
+                        <th>Маршрут</th>
+                        <th>Поля</th>
+                        <th>Статус</th>
+                        <th class="text-end">Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in types %}
+                    <tr>
+                        <td class="fw-semibold">{{ t.id }}</td>
+                        <td>{{ t.name }}</td>
+                        <td class="text-muted small">{{ t.description or '—' }}</td>
+                        <td>
+                            <span class="badge bg-info bg-opacity-10 text-info">{{ t.workflow.name if t.workflow else '—' }}</span>
+                        </td>
+                        <td>
+                            {% if t.schema and t.schema.get('fields') %}
+                            <span class="badge bg-secondary">{{ t.schema['fields']|length }} полей</span>
+                            {% else %}
+                            <span class="badge bg-secondary bg-opacity-10 text-secondary">Нет</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <label class="toggle-switch">
+                                <input type="checkbox" data-toggle-url="{{ url_for('admin_panel.toggle_request_type', id=t.id) }}" {{ 'checked' if t.is_active }}>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </td>
+                        <td class="text-end">
+                            <a href="{{ url_for('admin_panel.edit_request_type', id=t.id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form method="POST" action="{{ url_for('admin_panel.delete_request_type', id=t.id) }}" style="display: inline;" onsubmit="return confirm('Удалить тип заявки «{{ t.name }}»?')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

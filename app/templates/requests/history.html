@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}История #{{ request.id }}{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <span><i class="bi bi-clock-history"></i> История изменений: {{ request.title }}</span>
+        <a href="{{ url_for('requests.view', id=request.id) }}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-arrow-left"></i> Назад
+        </a>
+    </div>
+    <div class="card-body p-0">
+        {% if logs %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Дата</th>
+                        <th>Пользователь</th>
+                        <th>Действие</th>
+                        <th>Старое значение</th>
+                        <th>Новое значение</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td class="text-muted small">{{ log.created_at.strftime('%d.%m.%Y %H:%M:%S') if log.created_at else '' }}</td>
+                        <td class="fw-semibold">{{ log.user.full_name if log.user else '—' }}</td>
+                        <td>
+                            <span class="badge bg-{{ 'primary' if log.action == 'created' else 'warning' if log.action == 'submitted' else 'success' if log.action == 'approved' else 'danger' }} bg-opacity-10 text-{{ 'primary' if log.action == 'created' else 'warning' if log.action == 'submitted' else 'success' if log.action == 'approved' else 'danger' }}">
+                                {{ log.action }}
+                            </span>
+                        </td>
+                        <td class="text-muted small">{{ log.old_value or '—' }}</td>
+                        <td class="text-muted small">{{ log.new_value or '—' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-journal-text"></i>
+            <h6>История пуста</h6>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

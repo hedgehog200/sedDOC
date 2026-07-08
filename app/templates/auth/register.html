@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Регистрация{% endblock %}
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="mb-3">
+                <span style="font-size: 3rem;">🚀</span>
+            </div>
+            <h4>Создать аккаунт</h4>
+            <p class="mb-0">Начните работу с ORAS</p>
+        </div>
+        <div class="auth-body">
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label">Полное имя</label>
+                    <input type="text" name="full_name" class="form-control" placeholder="Иванов Иван" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="form-control" placeholder="you@company.com" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Отдел</label>
+                    <select name="department_id" class="form-select">
+                        <option value="">— Выберите отдел —</option>
+                        {% for dept in departments %}
+                        <option value="{{ dept.id }}">{{ dept.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Пароль</label>
+                    <input type="password" name="password" class="form-control" placeholder="Придумайте пароль" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label">Подтверждение пароля</label>
+                    <input type="password" name="confirm_password" class="form-control" placeholder="Повторите пароль" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2">Зарегистрироваться</button>
+            </form>
+        </div>
+        <div class="auth-footer">
+            Уже есть аккаунт? <a href="{{ url_for('auth.login') }}">Войти</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

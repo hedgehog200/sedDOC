@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Маршруты согласования{% endblock %}
+{% block content %}
+<h4 class="fw-bold mb-4"><i class="bi bi-diagram-3 text-warning"></i> Маршруты согласования</h4>
+
+<div class="row g-3">
+    {% for w in workflows %}
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <span>
+                    <i class="bi bi-diagram-3 text-warning"></i> {{ w.name }}
+                </span>
+                {% if w.is_active %}
+                <span class="badge badge-approved"><i class="bi bi-check-circle"></i> Активен</span>
+                {% else %}
+                <span class="badge badge-rejected"><i class="bi bi-x-circle"></i> Неактивен</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if w.description %}
+                <p class="text-muted small">{{ w.description }}</p>
+                {% endif %}
+                <h6 class="fw-semibold mb-3">Шаги маршрута:</h6>
+                <div class="timeline">
+                    {% for step in w.steps %}
+                    <div class="timeline-item completed">
+                        <div class="timeline-title">
+                            Шаг {{ step.step }}: {{ step.label }}
+                        </div>
+                        <div class="timeline-text">
+                            Роль: <span class="badge bg-primary bg-opacity-10 text-primary">{{ step.role }}</span>
+                            Тип: <span class="badge bg-secondary bg-opacity-10 text-secondary">{{ step.type }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="mt-3">
+    <a href="/flask-admin/workflow/" class="btn btn-primary">
+        <i class="bi bi-gear"></i> Управлять маршрутами
+    </a>
+</div>
+{% endblock %}

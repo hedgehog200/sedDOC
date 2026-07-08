@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Редактирование типа заявки{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <span><i class="bi bi-pencil"></i> Редактирование: {{ req_type.name }}</span>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Название</label>
+                        <input type="text" name="name" class="form-control" value="{{ req_type.name }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Описание</label>
+                        <textarea name="description" class="form-control" rows="2">{{ req_type.description }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Маршрут согласования</label>
+                        <select name="workflow_id" class="form-select">
+                            <option value="">— Без маршрута —</option>
+                            {% for w in workflows %}
+                            <option value="{{ w.id }}" {{ 'selected' if req_type.workflow_id == w.id }}>{{ w.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Поля формы (JSON)</label>
+                        <textarea name="fields_json" class="form-control" rows="8" style="font-family: 'Courier New', monospace; font-size: 0.85rem;">{{ req_type.schema.get('fields', []) | tojson | safe if req_type.schema else '[]' }}</textarea>
+                        <small class="text-muted">Формат: name, label, type (text/number/date/textarea), required (true/false)</small>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Сохранить
+                        </button>
+                        <a href="{{ url_for('admin_panel.request_types') }}" class="btn btn-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script>
+document.querySelector('textarea[name="fields_json"]').addEventListener('focus', function() {
+    try {
+        var val = JSON.parse(this.value);
+        this.value = JSON.stringify(val, null, 2);
+    } catch(e) {}
+});
+</script>
+{% endblock %}

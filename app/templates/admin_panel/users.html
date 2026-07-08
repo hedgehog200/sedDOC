@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Пользователи{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="bi bi-people text-primary"></i> Пользователи</h4>
+    <a href="{{ url_for('admin_panel.create_user') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> Создать
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Имя</th>
+                        <th>Email</th>
+                        <th>Отдел</th>
+                        <th>Роль</th>
+                        <th>Статус</th>
+                        <th class="text-end">Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr>
+                        <td class="fw-semibold">{{ u.id }}</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center"
+                                     style="width: 32px; height: 32px; font-size: 0.75rem; font-weight: 700; color: var(--primary);">
+                                    {{ u.full_name[:1] }}
+                                </div>
+                                {{ u.full_name }}
+                            </div>
+                        </td>
+                        <td class="text-muted">{{ u.email }}</td>
+                        <td>{{ u.department_name or '—' }}</td>
+                        <td>
+                            <span class="badge bg-primary bg-opacity-10 text-primary">{{ u.role_name or '—' }}</span>
+                        </td>
+                        <td>
+                            {% if u.is_active %}
+                            <span class="badge badge-approved"><i class="bi bi-check-circle"></i> Активен</span>
+                            {% else %}
+                            <span class="badge badge-rejected"><i class="bi bi-x-circle"></i> Неактивен</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <a href="{{ url_for('admin_panel.edit_user', user_id=u.id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Создание типа заявки{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <span><i class="bi bi-plus-circle"></i> Создание типа заявки</span>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Название</label>
+                        <input type="text" name="name" class="form-control" placeholder="Например: Отпуск, Командировка" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Описание</label>
+                        <textarea name="description" class="form-control" rows="2" placeholder="Описание типа заявки"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Маршрут согласования</label>
+                        <select name="workflow_id" class="form-select">
+                            <option value="">— Без маршрута —</option>
+                            {% for w in workflows %}
+                            <option value="{{ w.id }}">{{ w.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Поля формы (JSON)</label>
+                        <textarea name="fields_json" class="form-control" rows="8" placeholder='[
+    {"name": "start_date", "label": "Дата начала", "type": "date", "required": true},
+    {"name": "reason", "label": "Причина", "type": "textarea", "required": false}
+]' style="font-family: 'Courier New', monospace; font-size: 0.85rem;"></textarea>
+                        <small class="text-muted">Формат: name, label, type (text/number/date/textarea), required (true/false)</small>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Создать
+                        </button>
+                        <a href="{{ url_for('admin_panel.request_types') }}" class="btn btn-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

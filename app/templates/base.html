@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ORAS{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    {% if current_user.is_authenticated %}
+    <nav class="navbar navbar-horizontal navbar-expand-lg">
+        <div class="container-fluid">
+            <a class="navbar-brand text-white" href="{{ url_for('dashboard.index') }}">
+                <i class="bi bi-building"></i> ORAS
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center gap-1">
+                    <li class="nav-item">
+                        <a class="nav-link text-white-50" href="{{ url_for('auth.profile') }}">
+                            <i class="bi bi-person-circle"></i> {{ current_user.full_name }}
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white-50" href="{{ url_for('auth.logout') }}">
+                            <i class="bi bi-box-arrow-right"></i> Выход
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="layout-wrapper">
+        <aside class="sidebar">
+            <div class="nav-section">Навигация</div>
+            <div class="nav-item">
+                <a class="nav-link {% if request.endpoint and request.endpoint.startswith('dashboard') %}active{% endif %}"
+                   href="{{ url_for('dashboard.index') }}">
+                    <i class="bi bi-speedometer2"></i> Дашборд
+                </a>
+            </div>
+            <div class="nav-item">
+                <a class="nav-link {% if request.endpoint and request.endpoint.startswith('requests') %}active{% endif %}"
+                   href="{{ url_for('requests.new') }}">
+                    <i class="bi bi-plus-circle"></i> Новая заявка
+                </a>
+            </div>
+            <div class="nav-item">
+                <a class="nav-link {% if request.endpoint and 'approvals' in request.endpoint %}active{% endif %}"
+                   href="{{ url_for('dashboard.approvals') }}">
+                    <i class="bi bi-check2-square"></i> Согласования
+                </a>
+            </div>
+            {% if current_user.has_permission('*') %}
+            <div class="nav-section">Администрирование</div>
+            <div class="nav-item">
+                <a class="nav-link {% if request.endpoint and 'admin_panel' in request.endpoint and request.endpoint == 'admin_panel.index' %}active{% endif %}"
+                   href="{{ url_for('admin_panel.index') }}">
+                    <i class="bi bi-gear"></i> Панель
+                </a>
+            </div>
+            <div class="nav-item">
+                <a class="nav-link {% if request.endpoint and 'admin_panel.users' in request.endpoint %}active{% endif %}"
+                   href="{{ url_for('admin_panel.users') }}">
+                    <i class="bi bi-people"></i> Пользователи
+                </a>
+            </div>
+            <div class="nav-item">
+                <a class="nav-link {% if request.endpoint and 'admin_panel.request_types' in request.endpoint %}active{% endif %}"
+                   href="{{ url_for('admin_panel.request_types') }}">
+                    <i class="bi bi-file-earmark"></i> Типы заявок
+                </a>
+            </div>
+            <div class="nav-item">
+                <a class="nav-link {% if request.endpoint and 'admin_panel.workflows' in request.endpoint %}active{% endif %}"
+                   href="{{ url_for('admin_panel.workflows') }}">
+                    <i class="bi bi-diagram-3"></i> Маршруты
+                </a>
+            </div>
+            <div class="nav-item">
+                <a class="nav-link" href="/flask-admin/" target="_blank">
+                    <i class="bi bi-tools"></i> Flask-Admin
+                </a>
+            </div>
+            {% endif %}
+        </aside>
+        <main class="main-content">
+    {% endif %}
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }} alert-dismissible fade show d-flex align-items-center gap-2">
+        <i class="bi bi-{{ 'check-circle' if category == 'success' else 'exclamation-circle' if category == 'danger' else 'info-circle' }}"></i>
+        {{ message }}
+        <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+
+    {% if current_user.is_authenticated %}
+        </main>
+    </div>
+    {% endif %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>
